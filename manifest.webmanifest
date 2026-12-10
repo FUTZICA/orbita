@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Órbita — o jornal do mundo cripto",
+  "short_name": "Órbita",
+  "description": "Notícias de criptomoedas em português, preços ao vivo, por que as moedas sobem ou caem, lançamentos e política.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["news", "finance"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Preços ao vivo", "url": "./#precos", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Por que subiu ou caiu", "url": "./#movimentos", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Órbita — o jornal do mundo cripto</title>
+<meta name="description" content="Notícias de criptomoedas em português, preços ao vivo, por que as moedas sobem ou caem, lançamentos e política.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Órbita — o jornal do mundo cripto">
+<meta property="og:description" content="Notícias de cripto em português, preços ao vivo, por que as moedas sobem ou caem, lançamentos e política.">
+<meta property="og:image" content="https://futzica.github.io/orbita/icones/icone-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@600;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="util">
+  <span id="hoje">&nbsp;</span>
+  <span class="util-dir">
+    <span class="troca" role="group" aria-label="Moeda dos preços">
+      <button type="button" data-acao="moeda" data-m="usd" aria-pressed="true">US$</button>
+      <button type="button" data-acao="moeda" data-m="brl" aria-pressed="false">R$</button>
+    </span>
+    <span class="status"><span class="ponto" id="ponto-vivo"></span><span id="status-txt">Conectando…</span></span>
+    <button type="button" class="btn-instalar" id="btn-instalar" data-acao="instalar" hidden>Instalar app</button>
+  </span>
+</div>
+
+<header class="topo">
+  <a class="marca" href="#noticias">Órbita</a>
+  <p class="slogan">O jornal do mundo cripto, escrito em tempo real</p>
+  <nav class="menu" aria-label="Seções">
+    <a href="#noticias" data-visao="noticias">Notícias</a>
+    <a href="#precos" data-visao="precos">Preços ao vivo</a>
+    <a href="#movimentos" data-visao="movimentos">Por que subiu ou caiu</a>
+    <a href="#lancamentos" data-visao="lancamentos">Lançamentos</a>
+    <a href="#politica" data-visao="politica">Política</a>
+  </nav>
+</header>
+
+<div class="letreiro" aria-label="Cotações ao vivo">
+  <div class="faixa" id="faixa"><span class="tk">Carregando cotações…</span></div>
+</div>
+
+<main id="conteudo" tabindex="-1">
+  <section class="visao" id="v-noticias" aria-label="Notícias"><p class="vazio">Carregando as notícias…</p></section>
+  <section class="visao" id="v-precos" aria-label="Preços ao vivo" hidden></section>
+  <section class="visao" id="v-movimentos" aria-label="Por que subiu ou caiu" hidden></section>
+  <section class="visao" id="v-lancamentos" aria-label="Lançamentos" hidden></section>
+  <section class="visao" id="v-politica" aria-label="Política" hidden></section>
+</main>
+
+<footer class="rodape">
+  <p>As notícias são de outros sites e cada uma leva para a fonte. Preços: CoinGecko e Binance. Índice de medo e ganância: Alternative.me.</p>
+  <p>Nada aqui é recomendação de investimento. Alertas e preferências ficam só neste aparelho.</p>
+</footer>
+
+<dialog class="dlg" id="dlg-alerta" aria-labelledby="dlg-tit">
+  <form id="form-alerta" novalidate>
+    <h2 id="dlg-tit">Alerta de preço</h2>
+    <p class="dica" id="dlg-info"></p>
+    <label for="alvo">Me avise quando o preço chegar a</label>
+    <div class="campo"><span id="dlg-moeda">US$</span><input id="alvo" name="alvo" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+    <p class="erro" id="dlg-erro" role="alert"></p>
+    <p class="dica">Funciona com o Órbita aberto, mesmo minimizado. Se você permitir, o aviso também aparece como notificação do computador.</p>
+    <ul class="lista-alertas" id="dlg-lista"></ul>
+    <div class="dlg-botoes">
+      <button type="button" class="btn" data-acao="fechar-dlg">Cancelar</button>
+      <button type="submit" class="btn btn-azul">Criar alerta</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
