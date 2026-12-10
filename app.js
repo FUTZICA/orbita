@@ -210,6 +210,8 @@
       E.vivo.set(id, { p, ch: o > 0 ? ((p - o) / o) * 100 : null, t: Date.now(), dir: antes ? Math.sign(p - antes.p) : 0 });
       pendentes.add(id);
       if (!pinturaMarcada) { pinturaMarcada = true; setTimeout(pintarVivo, 600); }
+      // Confere o alerta na hora, mesmo com o app minimizado (o Chrome atrasa os relógios das janelas escondidas).
+      if (E.alertas.some((al) => al.id === id)) verificarAlertas([id]);
     };
     ws.onclose = () => { E.wsOk = false; wsTentativas++; pintarStatus(); agendarWS(); };
     ws.onerror = () => { /* o onclose cuida de reconectar */ };
