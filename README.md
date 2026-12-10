@@ -16,7 +16,7 @@ Notícias de criptomoedas em português, preços ao vivo, por que as moedas sobe
 - **Alertas de preço:** clique no sininho de uma moeda; o aviso aparece com o Órbita aberto (e como notificação, se você permitir).
 
 ## De onde vêm os dados
-- **Notícias:** um robô no GitHub (`scripts/atualizar-noticias.mjs`) junta, a cada 30 minutos, as notícias de Cointelegraph Brasil, Livecoins, Portal do Bitcoin, CriptoFácil, BeInCrypto Brasil, InfoMoney, Money Times e Exame, separa por tema e grava em `dados/noticias.json`. Cada notícia leva para o site de origem.
+- **Notícias:** um robô no GitHub (`scripts/atualizar-noticias.mjs`) junta, a cada 30 minutos, as notícias de Cointelegraph Brasil, Livecoins, Portal do Bitcoin, CriptoFácil, BeInCrypto Brasil e Money Times, separa por tema e grava em `dados/noticias.json`. Cada notícia leva para o site de origem.
 - **Preços:** lista, gráficos e capitalização da [CoinGecko](https://www.coingecko.com); preço ao vivo da Binance.
 - **Índice de medo e ganância:** [Alternative.me](https://alternative.me/crypto/fear-and-greed-index/).
 

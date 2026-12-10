@@ -12,16 +12,16 @@ const MAX_ITENS = 160;
 const MAX_DIAS = 4;
 const AGENTE = 'Mozilla/5.0 (compatible; OrbitaNoticias/1.0; +https://futzica.github.io/orbita/)';
 
+// "reserva" é usada quando o endereço principal falha ou vem vazio.
 const FONTES = [
-  { nome: 'Cointelegraph Brasil', url: 'https://br.cointelegraph.com/rss' },
+  { nome: 'Cointelegraph Brasil', url: 'https://cointelegraph.com.br/rss', reserva: 'https://cointelegraph.com.br/sitemap-google-news.xml' },
   { nome: 'Livecoins', url: 'https://livecoins.com.br/feed/' },
   { nome: 'Portal do Bitcoin', url: 'https://portaldobitcoin.uol.com.br/feed/' },
   { nome: 'CriptoFácil', url: 'https://www.criptofacil.com/feed/' },
   { nome: 'BeInCrypto Brasil', url: 'https://br.beincrypto.com/feed/' },
-  { nome: 'InfoMoney', url: 'https://www.infomoney.com.br/mercados/criptomoedas/feed/' },
   { nome: 'Money Times', url: 'https://www.moneytimes.com.br/criptomoedas/feed/' },
-  { nome: 'Exame', url: 'https://exame.com/future-of-money/feed/' },
 ];
+const MAX_POR_FONTE = 30;
 
 // Palavras que indicam cada tema (sem acento e em minúsculas).
 const TEMAS = {
@@ -32,12 +32,15 @@ const TEMAS = {
     'tomba', 'tombou', 'desaba', 'desabou', 'afunda', 'afundou', 'rali', 'rally', 'liquidacoes', 'liquidacao',
     'correcao', 'maxima', 'minima', 'por que', 'pressao vendedora', 'baleias', 'volatilidade', 'suporte',
     'resistencia', 'perde', 'perdeu', 'perdas', 'desvaloriza', 'desvalorizou', 'capitulacao', 'preco do',
+    'previsao', 'projecao', 'analistas', 'sentimento', 'pico', 'patamar', 'mercado de baixa', 'mercado de alta',
+    'compra', 'comprou', 'compras', 'vende', 'vendeu', 'venda', 'vendas', 'acumula', 'acumulou', 'fluxo', 'saidas', 'entradas',
   ],
   lancamentos: [
     'lanca', 'lancou', 'lancam', 'lancamento', 'lancamentos', 'lancar', 'estreia', 'estreou', 'airdrop', 'airdrops',
     'listagem', 'listado', 'listada', 'listar', 'tge', 'mainnet', 'testnet', 'etf', 'etfs', 'nova criptomoeda',
     'nova moeda', 'novo token', 'novos tokens', 'atualizacao', 'upgrade', 'hard fork', 'integracao', 'parceria',
-    'pre-venda', 'prevenda', 'ico', 'desbloqueio', 'desbloqueios', 'chega ao brasil', 'nova rede', 'stablecoin',
+    'pre-venda', 'prevenda', 'ico', 'desbloqueio', 'desbloqueios', 'chega ao brasil', 'nova rede', 'anuncia', 'anunciou',
+    'apresenta', 'novo produto', 'nova funcao', 'nova ferramenta', 'migracao', 'alianca', 'iniciativa', 'ipo', 'estreia na',
   ],
   politica: [
     'sec', 'cvm', 'banco central', 'bacen', 'regulacao', 'regulamentacao', 'regulamenta', 'regulador', 'reguladores',
@@ -46,6 +49,9 @@ const TEMAS = {
     'cftc', 'fed', 'federal reserve', 'juros', 'copom', 'proibe', 'proibicao', 'justica', 'tribunal', 'stf',
     'policia', 'sancoes', 'ministerio', 'ministro', 'eleicao', 'eleicoes', 'casa branca', 'uniao europeia', 'mica',
     'reserva estrategica', 'regras', 'fiscalizacao', 'gensler', 'atkins', 'powell', 'nsa', 'agencia americana',
+    'autoridades', 'autoridade', 'agentes publicos', 'rastrear', 'lavagem', 'anticorrupcao', 'investigacao', 'processo',
+    'processa', 'multa', 'multado', 'condenado', 'prisao', 'preso', 'ministerio publico', 'policia federal', 'legislacao',
+    'parlamento', 'votacao', 'aprova', 'aprovado', 'aprovada', 'banco central europeu', 'bce', 'fmi', 'g20', 'onu',
   ],
 };
 
@@ -245,7 +251,30 @@ async function lerTexto(r) {
   try { return new TextDecoder(enc).decode(buf); } catch { return new TextDecoder('utf-8').decode(buf); }
 }
 
+function lerSitemap(xml, fonte) {
+  const itens = [];
+  const re = /<url>([\s\S]*?)<\/url>/gi;
+  let m;
+  while ((m = re.exec(xml))) {
+    const b = m[1];
+    if (!/<news:news>/i.test(b)) continue;
+    const titulo = cortar(limpar(tag(b, ['news:title'])), 220);
+    const link = limpar(tag(b, ['loc']));
+    const t = Date.parse(limpar(tag(b, ['news:publication_date'])));
+    if (!titulo || !/^https?:\/\//i.test(link) || !Number.isFinite(t)) continue;
+    let imagem = limpar(tag(b, ['image:loc']));
+    if (!/^https:\/\//i.test(imagem)) imagem = '';
+    itens.push({
+      id: idDe(linkLimpo(link)), titulo, resumo: '', link: linkLimpo(link), fonte,
+      data: new Date(Math.min(t, Date.now())).toISOString(), imagem,
+      temas: classificar(titulo, ''), moedas: moedasCitadas(titulo), regiao: regiao(titulo),
+    });
+  }
+  return itens;
+}
+
 export function lerFeed(xml, fonte) {
+  if (!/<(item|entry)\b/i.test(xml) && /<news:news>/i.test(xml)) return lerSitemap(xml, fonte);
   const itens = [];
   for (const b of blocos(xml)) {
     const titulo = cortar(limpar(tag(b, ['title'])), 220);
@@ -272,9 +301,19 @@ export function lerFeed(xml, fonte) {
   return itens;
 }
 
+async function lerEndereco(url, nome) {
+  const itens = lerFeed(await lerTexto(await baixar(url)), nome);
+  return itens.sort((a, b) => b.data.localeCompare(a.data)).slice(0, MAX_POR_FONTE);
+}
+
 async function lerFonte(f) {
-  const r = await baixar(f.url);
-  return lerFeed(await lerTexto(r), f.nome);
+  try {
+    const itens = await lerEndereco(f.url, f.nome);
+    if (itens.length || !f.reserva) return itens;
+  } catch (e) {
+    if (!f.reserva) throw e;
+  }
+  return lerEndereco(f.reserva, f.nome);
 }
 
 async function medoGanancia() {
