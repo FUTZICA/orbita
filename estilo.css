@@ -278,6 +278,15 @@ a.ea:hover { border-color: var(--tinta); }
 .aviso { position: fixed; left: 50%; bottom: 24px; z-index: 30; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 4px; background: var(--tinta); color: #fff; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .25s, transform .25s; }
 .aviso.mostra { opacity: 1; transform: translate(-50%, 0); }
 
+/* App instalado sem a barra de título do navegador: a faixa de cima do Órbita ocupa o lugar dela */
+@media (display-mode: window-controls-overlay) {
+  .util { position: fixed; z-index: 40; top: env(titlebar-area-y, 0); left: env(titlebar-area-x, 0); width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 36px); padding: 0 14px; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; background: var(--papel); -webkit-app-region: drag; app-region: drag; }
+  .util button, .util a { -webkit-app-region: no-drag; app-region: no-drag; }
+  .util-dir { flex-wrap: nowrap; }
+  .troca button, .btn-instalar { min-height: 24px; padding: 1px 10px; }
+  body { padding-top: env(titlebar-area-height, 36px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faixa { animation: none; }
   .ponto.vivo { animation: none; }

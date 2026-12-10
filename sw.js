@@ -3,7 +3,7 @@
    Sempre tenta a versão mais nova primeiro (assim as atualizações chegam na hora);
    sem internet, usa a cópia guardada, inclusive das últimas notícias.
    Preços (CoinGecko e Binance) vão direto para a internet. */
-const CACHE = 'orbita-v1';
+const CACHE = 'orbita-v2';
 const CACHE_FONTES = 'orbita-fontes';
 const ARQUIVOS = [
   './', './index.html', './estilo.css', './app.js', './manifest.webmanifest',
