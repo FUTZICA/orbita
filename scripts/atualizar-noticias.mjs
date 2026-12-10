@@ -118,12 +118,20 @@ function limpar(s) {
   return semTags(entidades(semTags(entidades(semTags(semCdata))))).replace(/\s+/g, ' ').trim();
 }
 
-function tirarRodape(s) {
-  return s
-    .replace(/\s*(O post|The post|O artigo)\s.+?\s(apareceu primeiro em|appeared first on|foi publicado primeiro em)\s.+$/i, '')
+// Tira os rodapés que os sites colocam no fim do resumo ("O artigo… foi visto pela primeira vez em…").
+function tirarRodape(s, titulo = '') {
+  let r = String(s || '')
+    .replace(/\s*(O post|The post|O artigo)\s.+?\s(apareceu primeiro em|appeared first on|foi publicado primeiro em|foi visto pela primeira vez em)\b.*$/i, '')
+    .replace(/\s*Veja mais not[ií]cias sobre\b.*$/i, '')
+    .replace(/\s*Siga o [\wÀ-ú.]+ no (Facebook|Twitter|Instagram|X|Telegram|YouTube|Threads)\b.*$/i, '')
     .replace(/\s*(Leia mais|Continue lendo|Continuar lendo|Saiba mais|Leia também)\b.*$/i, '')
     .replace(/\s*\[(…|\.\.\.)\]\s*$/, '…')
     .trim();
+  if (titulo) {
+    const i = r.indexOf('O artigo ' + titulo.slice(0, 25));
+    if (i >= 0) r = r.slice(0, i).trim();
+  }
+  return r;
 }
 
 function cortar(s, n) {
@@ -281,7 +289,7 @@ export function lerFeed(xml, fonte) {
     const link = pegarLink(b);
     const data = pegarData(b);
     if (!titulo || !/^https?:\/\//i.test(link) || !data) continue;
-    let resumo = tirarRodape(limpar(tag(b, ['description', 'summary', 'content:encoded', 'content'])));
+    let resumo = tirarRodape(limpar(tag(b, ['description', 'summary', 'content:encoded', 'content'])), titulo);
     if (norm(resumo).startsWith(norm(titulo))) resumo = resumo.slice(titulo.length).replace(/^[\s:.–-]+/, '');
     resumo = cortar(resumo, 300);
     const texto = titulo + ' ' + resumo;
@@ -365,6 +373,11 @@ async function principal() {
 
   const porId = new Map();
   for (const n of [...novos, ...(anterior.noticias || [])]) if (n && n.id && !porId.has(n.id)) porId.set(n.id, n);
+  // Limpa também as notícias guardadas nas rodadas anteriores.
+  for (const n of porId.values()) {
+    const limpo = tirarRodape(n.resumo, n.titulo);
+    if (limpo !== n.resumo) n.resumo = limpo && !/[.!?…]$/.test(limpo) ? limpo + '…' : limpo;
+  }
   const limite = Date.now() - MAX_DIAS * 864e5;
   const vistos = new Set();
   const noticias = [];
